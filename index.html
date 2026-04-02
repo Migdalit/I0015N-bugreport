@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bugg-rollspel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --border: #E0DDD6;
+    --text: #1A1917;
+    --muted: #7A7772;
+    --accent: #1A1917;
+    --accent-fg: #F5F3EE;
+    --red-bg: #FCEBEB;
+    --red-fg: #791F1F;
+    --amber-bg: #FAEEDA;
+    --amber-fg: #633806;
+    --green-bg: #EAF3DE;
+    --green-fg: #27500A;
+    --solution-bg: #F0EDE6;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  header {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  header h1 {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--border);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .card-top {
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .badge-critical { background: var(--red-bg); color: var(--red-fg); }
+  .badge-high { background: var(--red-bg); color: var(--red-fg); }
+  .badge-medium { background: var(--amber-bg); color: var(--amber-fg); }
+  .badge-low { background: var(--green-bg); color: var(--green-fg); }
+
+  .counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .fall-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .user-bubble {
+    background: var(--bg);
+    border-radius: 12px 12px 12px 3px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .user-bubble p {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+
+  .avatar-icon {
+    width: 14px;
+    height: 14px;
+    fill: var(--muted);
+  }
+
+  .solution-area {
+    padding: 0 1.5rem;
+  }
+
+  .solution-block {
+    background: var(--solution-bg);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .solution-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .solution-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .actions {
+    padding: 1rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 0.5rem;
+  }
+
+  button {
+    width: 100%;
+    padding: 13px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    border: 1px solid transparent;
+    text-align: center;
+  }
+
+  button:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .btn-secondary:hover { background: var(--bg); }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--text);
+    border-radius: 0;
+    transition: width 0.4s ease;
+  }
+
+  footer {
+    margin-top: 2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--border);
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Bugg-rollspel</h1>
+  <span>// support-träning</span>
+</header>
+
+<div class="card">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+  <div class="card-top">
+    <div class="meta-row">
+      <span class="badge" id="badge">—</span>
+      <span class="counter" id="counter">1 / 15</span>
+    </div>
+    <div class="fall-label" id="fall-label">Fall —</div>
+    <div class="avatar">
+      <svg class="avatar-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="8" cy="5.5" r="2.5"/>
+        <path d="M2 13c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="user-bubble">
+      <p id="user-says"></p>
+    </div>
+  </div>
+  <div class="solution-area" id="solution-area"></div>
+  <div class="actions">
+    <button class="btn-primary" id="btn-solution" onclick="showSolution()">Visa lösning</button>
+    <button class="btn-secondary" onclick="nextCase()">Nästa fall →</button>
+  </div>
+</div>
+
+<footer>slumpmässig ordning · loopar om</footer>
+
+<script>
+const cases = [
+  { id: 1, severity: "medium", userSays: "Jag laddade upp bilder från en match igår, men de hamnade inte i sportkategorin som de brukar.", solution: "Automatisk kategorisering baserad på nyckelord fungerar inte — fallback blir \"Okategoriserad\"." },
+  { id: 2, severity: "high", userSays: "Det går inte att hitta bilder längre.", solution: "Sökfunktionen returnerar tom lista när fler än 3 sökord används — bug i query-hantering." },
+  { id: 3, severity: "medium", userSays: "När jag söker på 'Kungen' får jag konstiga bilder som inte har med det att göra.", solution: "Sökningen matchar även metadatafält med liknande strängar (t.ex. \"Kungsgatan\") — saknar exakt matchning." },
+  { id: 4, severity: "critical", userSays: "Det blir fel när jag sparar.", solution: "När redigerad bild sparas som variant skrivs originalbilden över istället för att en ny variant skapas." },
+  { id: 5, severity: "medium", userSays: "Jag kan inte se hur många gånger en inköpt bild har använts.", solution: "UI visar inte usage count trots att datan finns i databasen — saknat gränssnittselement." },
+  { id: 6, severity: "high", userSays: "Den bara snurrar.", solution: "Laddningsindikator fastnar vid uppladdning av bilder >10MB — timeout hanteras inte och ingen felvisning sker." },
+  { id: 7, severity: "medium", userSays: "När jag försöker lägga till nyckelord så sparas de inte.", solution: "Frontend skickar inte med nyckelord i API-anropet vid sparning." },
+  { id: 8, severity: "high", userSays: "Jag hittar inte bilder som jag vet finns.", solution: "Indexeringsjobb körs inte — nya bilder läggs inte till i sökindex och är därför inte sökbara." },
+  { id: 9, severity: "medium", userSays: "Det ser jättekonstigt ut i mobilen.", solution: "Responsiv layout bryts — knappar hamnar utanför skärmen i mobilvy." },
+  { id: 10, severity: "high", userSays: "Jag får fel bild när jag klickar på en bild i listan.", solution: "Felaktig ID-mappning — klick öppnar fel bild på grund av index mismatch." },
+  { id: 11, severity: "high", userSays: "Det funkar inte med fakturorna.", solution: "Rabatter appliceras inte vid automatisk fakturagenerering — fullpris debiteras alltid." },
+  { id: 12, severity: "medium", userSays: "Det går inte att ladda upp bilder från mobilen.", solution: "Mobilwebben saknar stöd för HEIC-format — uppladdning misslyckas utan felmeddelande." },
+  { id: 13, severity: "low", userSays: "GPS-koordinater visas inte trots att de finns i bilden.", solution: "Metadata-extraktion misslyckas för vissa bildformat — GPS-fält förblir tomt." },
+  { id: 14, severity: "medium", userSays: "Det tar jättelång tid att få fram bilder.", solution: "Sökningen saknar pagination och laddar hela datasetet — ger svarstider >10 sek." },
+  { id: 15, severity: "medium", userSays: "Jag kan inte se mina redigerade versioner av bilden.", solution: "Relation mellan originalbild och varianter sparas inte korrekt — varianter visas inte." },
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let shuffled = shuffle(cases);
+let currentIndex = 0;
+
+const severityMap = {
+  critical: ["KRITISK", "badge-critical"],
+  high: ["HÖG", "badge-high"],
+  medium: ["MEDEL", "badge-medium"],
+  low: ["LÅG", "badge-low"],
+};
+
+function render() {
+  const c = shuffled[currentIndex];
+  const [sevText, sevClass] = severityMap[c.severity];
+
+  const badge = document.getElementById('badge');
+  badge.textContent = sevText;
+  badge.className = 'badge ' + sevClass;
+
+  document.getElementById('counter').textContent = (currentIndex + 1) + ' / ' + shuffled.length;
+  document.getElementById('fall-label').textContent = 'Fall ' + c.id;
+  document.getElementById('user-says').textContent = '"' + c.userSays + '"';
+  document.getElementById('solution-area').innerHTML = '';
+  document.getElementById('btn-solution').style.display = '';
+
+  const pct = ((currentIndex) / shuffled.length) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function showSolution() {
+  const c = shuffled[currentIndex];
+  document.getElementById('solution-area').innerHTML = `
+    <div class="solution-block">
+      <div class="solution-label">Faktiskt problem</div>
+      <p class="solution-text">${c.solution}</p>
+    </div>
+  `;
+  document.getElementById('btn-solution').style.display = 'none';
+}
+
+function nextCase() {
+  currentIndex++;
+  if (currentIndex >= shuffled.length) {
+    shuffled = shuffle(cases);
+    currentIndex = 0;
+  }
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
